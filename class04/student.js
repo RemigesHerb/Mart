@@ -33,10 +33,11 @@ async function join() {
   } catch (e) { $("joinMsg").style.color = "var(--red)"; $("joinMsg").textContent = e.server ? e.message : "서버에 연결하지 못했어요. 인터넷을 확인하거나 오프라인 모드로 하세요."; }
   $("joinBtn").disabled = false;
 }
-function leave() { if (!confirm("이 기기의 입장 정보를 지울까요? (서버의 기록은 그대로 남아요)")) return; S = {}; saveS(); location.reload(); }
+function leave() { if (!confirm("입장 화면으로 돌아갈까요?\n이 기기의 입장 정보만 지워집니다. 서버의 게임 기록은 그대로 남아요.")) return; S = {}; saveS(); location.reload(); }
+$("homeBtn").onclick = leave;
 
 function start() {
-  $("joinView").classList.add("hide"); $("gameView").classList.remove("hide");
+  $("joinView").classList.add("hide"); $("gameView").classList.remove("hide"); $("homeBtn").classList.remove("hide");
   ["cStore", "cPhase"].forEach(id => $(id).classList.remove("hide"));
   $("cStore").innerHTML = `🏪 <b>${storeName(S.name)}</b>`;
   if (!offline()) { $("cNet").classList.remove("hide"); poll(); setInterval(poll, 3000); }
@@ -337,8 +338,4 @@ function renderAll() {
   if (p !== lastPhase && lastPhase !== -1) { go("store"); if (roundOfReveal(p)) setTimeout(() => { const b = document.querySelector(".big-result"); b && b.classList.add("flash"); }, 50); }
   renderHeader(); renderStore(); renderData(); renderReport(); renderSide();
 }
-// 규칙 탭에 '입장 정보 지우기'
-document.querySelector("#tab-help .card").insertAdjacentHTML("beforeend", `<div style="margin-top:14px"><button class="btn g" id="leaveBtn" style="padding:7px 12px;font-size:13px">↩ 이 기기의 입장 정보 지우기</button></div>`);
-$("leaveBtn").onclick = leave;
-
 if (S.mode === "offline" || (S.mode === "online" && API && S.pin === (QS.get("pin") || S.pin))) start();
